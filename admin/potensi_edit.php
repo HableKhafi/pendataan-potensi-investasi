@@ -23,6 +23,29 @@ if (!$pot) {
 
 $error = '';
 
+function generateKodePotensi(PDO $pdo, int $idSektor, int $idKecamatan, ?int $idKelurahan, int $tahunData): string
+{
+    $stmtSektor = $pdo->prepare('SELECT kode_sektor FROM sektor WHERE id_sektor = ?');
+    $stmtSektor->execute([$idSektor]);
+    $kodeSektor = $stmtSektor->fetchColumn() ?: 'S00';
+
+    $kec = str_pad((string)$idKecamatan, 2, '0', STR_PAD_LEFT);
+    $kel = str_pad((string)($idKelurahan ?? 0), 2, '0', STR_PAD_LEFT);
+    $prefix = "POT-{$kodeSektor}{$kec}{$kel}{$tahunData}";
+    $offset = strlen($prefix) + 1;
+
+    $stmtUrut = $pdo->prepare("
+        SELECT COALESCE(MAX(CAST(SUBSTRING(kode_potensi, ?) AS UNSIGNED)), 0)
+        FROM potensi_investasi
+        WHERE kode_potensi LIKE ?
+          AND SUBSTRING(kode_potensi, ?) REGEXP '^[0-9]+$'
+    ");
+    $stmtUrut->execute([$offset, $prefix . '%', $offset]);
+    $nextUrut = ((int)$stmtUrut->fetchColumn()) + 1;
+
+    return $prefix . str_pad((string)$nextUrut, 2, '0', STR_PAD_LEFT);
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id_kecamatan      = (int)($_POST['id_kecamatan'] ?? 0);
     $id_kelurahan      = !empty($_POST['id_kelurahan']) ? (int)$_POST['id_kelurahan'] : null;
@@ -40,7 +63,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = "Kecamatan, Sektor Investasi, dan Deskripsi Potensi wajib diisi!";
     } else {
         try {
+            $oldKel = ($pot['id_kelurahan'] !== null && $pot['id_kelurahan'] !== '') ? (int)$pot['id_kelurahan'] : null;
+            $oldTahun = ($pot['tahun_data'] !== null && $pot['tahun_data'] !== '') ? (int)$pot['tahun_data'] : null;
+            $berubahKode = (
+                (int)$pot['id_sektor'] !== $id_sektor ||
+                (int)$pot['id_kecamatan'] !== $id_kecamatan ||
+                $oldKel !== $id_kelurahan ||
+                $oldTahun !== $tahun_data
+            );
+
+            $kode_potensi = $berubahKode
+                ? generateKodePotensi($pdo, $id_sektor, $id_kecamatan, $id_kelurahan, $tahun_data ?? (int)date('Y'))
+                : $pot['kode_potensi'];
+
             $sql = "UPDATE potensi_investasi SET 
+                        kode_potensi = :kode_potensi,
                         id_kecamatan = :id_kecamatan,
                         id_kelurahan = :id_kelurahan,
                         id_sektor = :id_sektor,
@@ -55,6 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     WHERE id_potensi = :id";
             $stmt_update = $pdo->prepare($sql);
             $stmt_update->execute([
+                ':kode_potensi'      => $kode_potensi,
                 ':id_kecamatan'      => $id_kecamatan,
                 ':id_kelurahan'      => $id_kelurahan,
                 ':id_sektor'         => $id_sektor,
@@ -77,12 +115,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$sektor_list    = $pdo->query("SELECT * FROM sektor WHERE status = 1 ORDER BY nama_sektor ASC")->fetchAll();
+$sektor_list    = $pdo->query("SELECT * FROM sektor WHERE status = 1 ORDER BY CAST(SUBSTRING(kode_sektor, 2) AS UNSIGNED) ASC, kode_sektor ASC")->fetchAll();
 $kecamatan_list = $pdo->query("SELECT * FROM kecamatan WHERE status = 1 ORDER BY nama_kecamatan ASC")->fetchAll();
 $kelurahan_list = $pdo->query("SELECT * FROM kelurahan WHERE status = 1 ORDER BY nama_kelurahan ASC")->fetchAll();
 $pegawai_list   = $pdo->query("SELECT id_pegawai, nama_pegawai, status_pegawai, jabatan FROM pegawai WHERE status = 1 ORDER BY nama_pegawai ASC")->fetchAll();
 
-// Nilai aktif (prioritaskan input POST jika terjadi error validasi)
 $cur_sektor    = $_POST['id_sektor'] ?? $pot['id_sektor'];
 $cur_pegawai   = $_POST['id_pegawai'] ?? $pot['id_pegawai'];
 $cur_kecamatan = $_POST['id_kecamatan'] ?? $pot['id_kecamatan'];

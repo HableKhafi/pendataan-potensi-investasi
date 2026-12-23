@@ -13,8 +13,30 @@ if (!$can_edit_data) {
 
 $error = '';
 
+function generateKodePotensi(PDO $pdo, int $idSektor, int $idKecamatan, ?int $idKelurahan, int $tahunData): string
+{
+    $stmtSektor = $pdo->prepare('SELECT kode_sektor FROM sektor WHERE id_sektor = ?');
+    $stmtSektor->execute([$idSektor]);
+    $kodeSektor = $stmtSektor->fetchColumn() ?: 'S00';
+
+    $kec = str_pad((string)$idKecamatan, 2, '0', STR_PAD_LEFT);
+    $kel = str_pad((string)($idKelurahan ?? 0), 2, '0', STR_PAD_LEFT);
+    $prefix = "POT-{$kodeSektor}{$kec}{$kel}{$tahunData}";
+    $offset = strlen($prefix) + 1;
+
+    $stmtUrut = $pdo->prepare("
+        SELECT COALESCE(MAX(CAST(SUBSTRING(kode_potensi, ?) AS UNSIGNED)), 0)
+        FROM potensi_investasi
+        WHERE kode_potensi LIKE ?
+          AND SUBSTRING(kode_potensi, ?) REGEXP '^[0-9]+$'
+    ");
+    $stmtUrut->execute([$offset, $prefix . '%', $offset]);
+    $nextUrut = ((int)$stmtUrut->fetchColumn()) + 1;
+
+    return $prefix . str_pad((string)$nextUrut, 2, '0', STR_PAD_LEFT);
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $kode_potensi      = 'POT-' . time();
     $id_kecamatan      = (int)($_POST['id_kecamatan'] ?? 0);
     $id_kelurahan      = !empty($_POST['id_kelurahan']) ? (int)$_POST['id_kelurahan'] : null;
     $id_sektor         = (int)($_POST['id_sektor'] ?? 0);
@@ -25,13 +47,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $kendala           = trim($_POST['kendala'] ?? '');
     $rekomendasi       = trim($_POST['rekomendasi'] ?? '');
     $sumber_data       = trim($_POST['sumber_data'] ?? '');
-    $tahun_data        = !empty($_POST['tahun_data']) ? (int)$_POST['tahun_data'] : date('Y');
+    $tahun_data        = !empty($_POST['tahun_data']) ? (int)$_POST['tahun_data'] : (int)date('Y');
     $created_by        = $_SESSION['id_user'] ?? 1;
 
     if ($id_kecamatan <= 0 || $id_sektor <= 0 || empty($deskripsi)) {
         $error = "Kecamatan, Sektor Investasi, dan Deskripsi Potensi wajib diisi!";
     } else {
         try {
+            $kode_potensi = generateKodePotensi($pdo, $id_sektor, $id_kecamatan, $id_kelurahan, $tahun_data);
+
             $sql = "INSERT INTO potensi_investasi 
                     (kode_potensi, id_kecamatan, id_kelurahan, id_sektor, id_pegawai, deskripsi, kondisi_eksisting, peluang_investasi, kendala, rekomendasi, sumber_data, tahun_data, status_data, created_by) 
                     VALUES 
@@ -61,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$sektor_list    = $pdo->query("SELECT * FROM sektor WHERE status = 1 ORDER BY nama_sektor ASC")->fetchAll();
+$sektor_list    = $pdo->query("SELECT * FROM sektor WHERE status = 1 ORDER BY CAST(SUBSTRING(kode_sektor, 2) AS UNSIGNED) ASC, kode_sektor ASC")->fetchAll();
 $kecamatan_list = $pdo->query("SELECT * FROM kecamatan WHERE status = 1 ORDER BY nama_kecamatan ASC")->fetchAll();
 $kelurahan_list = $pdo->query("SELECT * FROM kelurahan WHERE status = 1 ORDER BY nama_kelurahan ASC")->fetchAll();
 $pegawai_list   = $pdo->query("SELECT id_pegawai, nama_pegawai, status_pegawai, jabatan FROM pegawai WHERE status = 1 ORDER BY nama_pegawai ASC")->fetchAll();

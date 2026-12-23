@@ -5,7 +5,6 @@ require_once '../includes/auth.php';
 
 /** @var PDO $pdo */
 
-// Query mengambil SELURUH data tanpa limit / pagination DataTables
 $sql = "SELECT p.*, s.nama_sektor, k.nama_kecamatan, l.nama_kelurahan, pg.nama_pegawai 
         FROM potensi_investasi p
         JOIN sektor s ON p.id_sektor = s.id_sektor
@@ -68,14 +67,12 @@ $potensi_list = $query->fetchAll();
 </head>
 <body onload="window.print()">
 
-    <!-- Bar Aksi Layar -->
     <div class="container-fluid my-3 no-print text-end">
         <button onclick="window.print()" class="btn btn-primary btn-sm me-1">Cetak / Simpan PDF</button>
         <button onclick="window.close()" class="btn btn-secondary btn-sm">Tutup</button>
     </div>
 
     <div class="container-fluid p-4">
-        <!-- Kop Surat -->
         <div class="row kop-surat align-items-center text-center">
             <div class="col-12">
                 <h5 class="fw-bold mb-0">PEMERINTAH KOTA BANJARBARU</h5>
@@ -86,12 +83,11 @@ $potensi_list = $query->fetchAll();
 
         <h5 class="text-center fw-bold mb-4 text-uppercase">REKAPITULASI DATA POTENSI INVESTASI DAERAH</h5>
 
-        <!-- Tabel Cetak Seluruh Data -->
         <table class="table table-bordered align-middle table-cetak">
             <thead>
                 <tr>
                     <th width="4%">No</th>
-                    <th width="11%">Kode</th>
+                    <th width="14%">Kode</th>
                     <th width="13%">Sektor</th>
                     <th width="16%">Wilayah</th>
                     <th>Deskripsi Potensi</th>
@@ -107,7 +103,7 @@ $potensi_list = $query->fetchAll();
                 ?>
                 <tr>
                     <td class="text-center"><?= $no++; ?></td>
-                    <td class="text-center fw-bold"><?= htmlspecialchars($d['kode_potensi']); ?></td>
+                    <td class="text-center fw-bold text-nowrap"><?= htmlspecialchars($d['kode_potensi']); ?></td>
                     <td><?= htmlspecialchars($d['nama_sektor']); ?></td>
                     <td>
                         Kec. <?= htmlspecialchars($d['nama_kecamatan']); ?>
@@ -122,7 +118,6 @@ $potensi_list = $query->fetchAll();
             </tbody>
         </table>
 
-        <!-- Area Tanda Tangan -->
         <div class="row mt-5" style="page-break-inside: avoid;">
             <div class="col-8"></div>
             <div class="col-4 text-center">

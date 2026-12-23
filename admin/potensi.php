@@ -6,7 +6,6 @@ require_once '../includes/auth.php';
 /** @var bool $can_edit_data */
 /** @var PDO $pdo */
 
-// Query Data Utama Potensi Investasi beserta Pegawai Survei
 $sql = "SELECT p.*, s.nama_sektor, k.nama_kecamatan, l.nama_kelurahan, pg.nama_pegawai, pg.jabatan AS jabatan_pegawai
         FROM potensi_investasi p
         JOIN sektor s ON p.id_sektor = s.id_sektor
@@ -60,7 +59,7 @@ $potensi_list = $pdo->query($sql)->fetchAll();
                     <thead>
                         <tr>
                             <th width="4%">No</th>
-                            <th width="12%">Kode</th>
+                            <th width="15%">Kode</th>
                             <th width="14%">Sektor</th>
                             <th width="16%">Wilayah</th>
                             <th>Deskripsi Potensi</th>
@@ -73,7 +72,7 @@ $potensi_list = $pdo->query($sql)->fetchAll();
                         <?php $no = 1; foreach ($potensi_list as $d): ?>
                         <tr>
                             <td class="fw-semibold text-muted"><?= $no++ ?></td>
-                            <td><span class="badge badge-soft-primary px-2 py-1"><?= htmlspecialchars($d['kode_potensi']) ?></span></td>
+                            <td><span class="badge badge-soft-primary px-2 py-1 text-nowrap"><?= htmlspecialchars($d['kode_potensi']) ?></span></td>
                             <td class="fw-semibold text-dark"><?= htmlspecialchars($d['nama_sektor']) ?></td>
                             <td>
                                 <div class="fw-semibold text-dark">Kec. <?= htmlspecialchars($d['nama_kecamatan']) ?></div>
@@ -96,7 +95,6 @@ $potensi_list = $pdo->query($sql)->fetchAll();
                             <td class="text-center"><?= htmlspecialchars($d['tahun_data'] ?? '-') ?></td>
                             <td class="text-center">
                                 <div class="d-flex gap-1 justify-content-center">
-                                    <!-- Tombol Detail -->
                                     <button type="button" class="btn btn-sm btn-outline-info btn-action btn-detail"
                                             data-kode="<?= htmlspecialchars($d['kode_potensi']) ?>"
                                             data-sektor="<?= htmlspecialchars($d['nama_sektor']) ?>"
@@ -114,12 +112,10 @@ $potensi_list = $pdo->query($sql)->fetchAll();
                                     </button>
 
                                     <?php if ($can_edit_data): ?>
-                                        <!-- Tombol Edit (Halaman Terpisah) -->
                                         <a href="potensi_edit.php?id=<?= $d['id_potensi'] ?>" class="btn btn-sm btn-outline-warning btn-action" title="Edit">
                                             <i class="bi bi-pencil-fill"></i>
                                         </a>
 
-                                        <!-- Tombol Hapus -->
                                         <a href="potensi_hapus.php?id=<?= $d['id_potensi'] ?>" class="btn btn-sm btn-outline-danger btn-action" title="Hapus">
                                             <i class="bi bi-trash-fill"></i>
                                         </a>
@@ -135,7 +131,6 @@ $potensi_list = $pdo->query($sql)->fetchAll();
     </div>
 </div>
 
-<!-- Modal Detail Potensi -->
 <div class="modal fade" id="modalDetailPotensi" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
@@ -171,7 +166,6 @@ $potensi_list = $pdo->query($sql)->fetchAll();
     $(document).ready(function() {
         $('#tablePotensi').DataTable();
 
-        // Pass data ke Modal Detail
         $('#tablePotensi').on('click', '.btn-detail', function() {
             $('#det_kode').text($(this).data('kode'));
             $('#det_sektor').text($(this).data('sektor'));

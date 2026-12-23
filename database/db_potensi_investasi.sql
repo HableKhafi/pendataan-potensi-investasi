@@ -178,7 +178,7 @@ CREATE TABLE `potensi_investasi` (
   CONSTRAINT `fk_potensi_pegawai` FOREIGN KEY (`id_pegawai`) REFERENCES `pegawai` (`id_pegawai`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_potensi_sektor` FOREIGN KEY (`id_sektor`) REFERENCES `sektor` (`id_sektor`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_potensi_user` FOREIGN KEY (`created_by`) REFERENCES `users` (`id_user`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=54 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=57 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -256,7 +256,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (2,'Habel','Habel','habielsky004@gmail.com','$2y$10$a4px8NYMMBE1iQ.q9PfgReusnmoAxMuD1RpSkjKdL762cYcc4NIDO','admin','082255668778','Uniska (Magang)','aktif','2026-12-22 22:52:01','2026-10-12 12:23:57','2026-12-22 14:52:01',NULL,NULL),(4,'putih suci','putih','putih@gmail.com','$2y$10$LhKzK5OyQwSc1wn44UBtoORKMbkTaiID5.iVrK/ZhRZ6GTlgOrzd6','admin',NULL,NULL,'aktif','2026-10-25 18:00:22','2026-10-18 12:18:41','2026-10-25 10:00:22',NULL,NULL),(5,'Kanafi, S.IP., M.M..','Kanafi','kanafi@gmail.com','$2y$10$yb8q8YlZyGP2tM/Q.Ck/nuHFDM4HVeEW2h/gdvci1gxXXOdEHGqtS','kadis',NULL,'Kepala Dinas','aktif','2026-11-21 21:01:10','2026-10-23 05:47:01','2026-11-21 13:01:10',NULL,NULL),(6,'Iqbaliansyah','iqbal','Iqbal@gmail.com','$2y$10$osgHkNd4arKJSTaZQSzoeu9MIoPy0o0b.MPGWs4crrlbL5FafGcr2','kabid','081234567890',NULL,'aktif','2026-10-24 10:21:33','2026-10-23 05:56:15','2026-10-24 02:21:33',NULL,NULL),(7,'Daffa','Keish','daffakeish@gmail.com','$2y$10$SPsQeC9hqYYVjmhwykkVFOd6ykGOvyPehp6qRb.8NVnydabhQdi4q','pegawai',NULL,'Umum dan Kepegawaian','aktif','2026-10-24 10:12:34','2026-10-24 02:12:21','2026-10-24 02:12:34',NULL,NULL),(8,'Kiki','kiki','kiki@gmail.com','$2y$10$caZ0/4qKErNWuEbJzUVTgOScv.lkzrhL8wSVeGFctFguY5v8Q9fk6','pegawai',NULL,'Umum dan Kepegawaian','aktif','2026-10-25 18:04:51','2026-10-25 10:01:51','2026-10-25 10:04:51',NULL,NULL);
+INSERT INTO `users` VALUES (2,'Habel','Habel','habielsky004@gmail.com','$2y$10$a4px8NYMMBE1iQ.q9PfgReusnmoAxMuD1RpSkjKdL762cYcc4NIDO','admin','082255668778','Uniska (Magang)','aktif','2026-12-23 20:54:44','2026-10-12 12:23:57','2026-12-23 12:54:44',NULL,NULL),(4,'putih suci','putih','putih@gmail.com','$2y$10$LhKzK5OyQwSc1wn44UBtoORKMbkTaiID5.iVrK/ZhRZ6GTlgOrzd6','admin',NULL,NULL,'aktif','2026-10-25 18:00:22','2026-10-18 12:18:41','2026-10-25 10:00:22',NULL,NULL),(5,'Kanafi, S.IP., M.M..','Kanafi','kanafi@gmail.com','$2y$10$yb8q8YlZyGP2tM/Q.Ck/nuHFDM4HVeEW2h/gdvci1gxXXOdEHGqtS','kadis',NULL,'Kepala Dinas','aktif','2026-11-21 21:01:10','2026-10-23 05:47:01','2026-11-21 13:01:10',NULL,NULL),(6,'Iqbaliansyah','iqbal','Iqbal@gmail.com','$2y$10$osgHkNd4arKJSTaZQSzoeu9MIoPy0o0b.MPGWs4crrlbL5FafGcr2','kabid','081234567890',NULL,'aktif','2026-10-24 10:21:33','2026-10-23 05:56:15','2026-10-24 02:21:33',NULL,NULL),(7,'Daffa','Keish','daffakeish@gmail.com','$2y$10$SPsQeC9hqYYVjmhwykkVFOd6ykGOvyPehp6qRb.8NVnydabhQdi4q','pegawai',NULL,'Umum dan Kepegawaian','aktif','2026-10-24 10:12:34','2026-10-24 02:12:21','2026-10-24 02:12:34',NULL,NULL),(8,'Kiki','kiki','kiki@gmail.com','$2y$10$caZ0/4qKErNWuEbJzUVTgOScv.lkzrhL8wSVeGFctFguY5v8Q9fk6','pegawai',NULL,'Umum dan Kepegawaian','aktif','2026-10-25 18:04:51','2026-10-25 10:01:51','2026-10-25 10:04:51',NULL,NULL);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -269,4 +269,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-22 22:54:28
+-- Dump completed on 2026-12-23 21:19:00
